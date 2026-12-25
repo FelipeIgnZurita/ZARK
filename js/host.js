@@ -102,7 +102,13 @@ const palabrasPictionary = [
     "pingüino", "oso", "león", "mono", "jirafa", "ballena", "tiburón", "pulpo", "cangrejo", "naranja",
     "uva", "frutilla", "sandía", "zanahoria", "tomate", "choclo", "mesa", "televisor", "heladera", "moto",
     "helicóptero", "tractor", "piano", "trompeta", "bandera", "mapa", "anillo", "mochila", "linterna", "esqueleto",
-    "castillo", "carpa", "arcoíris", "rayo", "diamante", "llama", "pincel", "balde", "pera", "limón"
+    "castillo", "carpa", "arcoíris", "rayo", "diamante", "llama", "pincel", "balde", "pera", "limón",
+    // --- 50 palabras nuevas ---
+    "espejo", "peine", "cepillo", "jabón", "inodoro", "ducha", "toalla", "almohada", "semáforo", "buzón",
+    "iglú", "pirámide", "escoba", "plancha", "enchufe", "cámara", "teclado", "auriculares", "violín", "saxofón",
+    "acordeón", "pecera", "jaula", "hueso", "collar", "brújula", "telescopio", "microscopio", "ladrillo", "tornillo",
+    "destornillador", "embudo", "regadera", "maceta", "molino", "cueva", "cascada", "isla", "termómetro", "jeringa",
+    "curita", "dardo", "queso", "salchicha", "galleta", "dona", "caramelo", "torta", "barrilete", "hoja"
 ];
 const normalizarPict = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ ]/g, '').trim();
 

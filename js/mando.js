@@ -15,6 +15,7 @@ const inputPin = document.getElementById('input-pin');
 const inputNombre = document.getElementById('input-nombre');
 const btnUnirse = document.getElementById('btn-unirse');
 const mensajeError = document.getElementById('mensaje-error');
+const btnReconectar = document.getElementById('btn-reconectar');
 
 const btnMandarChamuyo = document.getElementById('btn-mandar-chamuyo');
 const inputDefinicion = document.getElementById('input-definicion');
@@ -32,6 +33,7 @@ const ctxDibujo = lienzo.getContext('2d');
 
 let canalSala = null;
 let nombreActual = "";
+let pinActual = "";
 let esDirector = false;
 let miIdTemp = ""; // ID único temporal para el proceso de validación
 let timerMando = null;
@@ -49,10 +51,13 @@ inputPin.addEventListener('input', function() { this.value = this.value.toUpperC
 btnUnirse.addEventListener('click', unirseASala);
 
 async function unirseASala() {
-    const pin = inputPin.value.trim();
+    const pin = inputPin.value.trim().toUpperCase();
     nombreActual = inputNombre.value.trim();
+    pinActual = pin;
 
     if (pin.length !== 4 || !nombreActual) { mensajeError.innerText = "Llená los datos bien."; return; }
+
+    mensajeError.innerText = "";
 
     btnUnirse.innerText = "Conectando...";
     btnUnirse.disabled = true;
@@ -73,8 +78,9 @@ async function unirseASala() {
 
 function conectarWebSocket(pin, nombre) {
     canalSala.onDesconexion(() => {
-        alert("Se perdió la conexión con la pantalla principal.");
-        location.reload();
+        // En vez de recargar a la fuerza, avisamos y resaltamos el botón
+        // "Reconectar" para que el jugador vuelva a entrar con un toque.
+        mostrarCorte();
     });
 
     canalSala
@@ -94,6 +100,9 @@ function conectarWebSocket(pin, nombre) {
                 pantallaEspera.classList.remove('oculto');
                 const badge = document.getElementById('codigo-sala');
                 if (badge) { badge.innerHTML = `<small>SALA</small>${pin}`; badge.classList.remove('oculto'); }
+                // Guardamos los datos para poder reconectar con un toque
+                sessionStorage.setItem('zark_mando', JSON.stringify({ pin, nombre }));
+                btnReconectar.classList.remove('oculto', 'resaltado');
             }
         })
         .on('broadcast', { event: 'asignar_director' }, (mensaje) => {
@@ -372,3 +381,40 @@ function enviarIntento() {
 }
 btnAdivinar.addEventListener('click', enviarIntento);
 inputAdivinar.addEventListener('keydown', (e) => { if (e.key === 'Enter') enviarIntento(); });
+
+// ==========================================
+// RECONEXIÓN / VOLVER A ENTRAR
+// ==========================================
+// Avisa que se cortó la conexión y resalta el botón para volver a entrar.
+function mostrarCorte() {
+    btnReconectar.classList.remove('oculto');
+    btnReconectar.classList.add('resaltado');
+    if (tituloEspera) {
+        pantallaEspera.classList.remove('oculto');
+        tituloEspera.innerText = "Se cortó la conexión";
+        textoEspera.innerText = "Tocá \"Reconectar\" para volver a entrar con tu nombre.";
+        btnDirectorArrancar.classList.add('oculto');
+    }
+}
+
+// Reconectar = recargar la página; al cargar vuelve a entrar solo con los
+// datos guardados (abajo). Así se evitan handlers duplicados y queda prolijo.
+btnReconectar.addEventListener('click', () => location.reload());
+
+// Si el jugador vuelve al inicio, olvidamos la sala para no auto-reconectar.
+const btnVolver = document.querySelector('.btn-volver');
+if (btnVolver) btnVolver.addEventListener('click', () => sessionStorage.removeItem('zark_mando'));
+
+// Al cargar la página: si había una sala guardada (reconexión), entramos solos.
+(function autoReconectar() {
+    const guardado = sessionStorage.getItem('zark_mando');
+    if (!guardado) return;
+    try {
+        const { pin, nombre } = JSON.parse(guardado);
+        if (pin && nombre) {
+            inputPin.value = pin;
+            inputNombre.value = nombre;
+            unirseASala();
+        }
+    } catch (_) {}
+})();

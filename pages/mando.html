@@ -61,10 +61,18 @@
         /* Código de sala arriba a la derecha */
         .codigo-sala { position: fixed; top: 8px; right: 10px; z-index: 200; background: #1a1a1a; color: #fff; border: 2px solid #775adf; border-radius: 10px; padding: 5px 10px; font-weight: 900; letter-spacing: 2px; font-size: 0.95rem; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
         .codigo-sala small { display: block; font-size: 0.55rem; letter-spacing: 1px; color: #999; font-weight: normal; }
+
+        /* Botón reconectar / volver a entrar */
+        .btn-reconectar { position: fixed; top: 8px; left: 10px; z-index: 200; background: #1a1a1a; color: #fff; border: 2px solid #775adf; border-radius: 10px; padding: 6px 12px; font-weight: bold; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 5px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+        .btn-reconectar .material-symbols-outlined { font-size: 1.1rem; }
+        .btn-reconectar:active { transform: scale(0.95); }
+        .btn-reconectar.resaltado { border-color: #e74c3c; color: #e74c3c; animation: latir 1s infinite; }
+        @keyframes latir { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
     </style>
 </head>
 <body>
     <div id="codigo-sala" class="codigo-sala oculto"></div>
+    <button id="btn-reconectar" class="btn-reconectar oculto"><span class="material-symbols-outlined">refresh</span>Reconectar</button>
     <header class="header header-secundario">
         <a href="../index.html" class="material-symbols-outlined btn-volver">arrow_back</a>
         <h1 class="logo">ZARK</h1>
