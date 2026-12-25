@@ -1,5 +1,6 @@
 import { conectarASala, mensajeDeError } from './canal.js';
 import { iniciarBatalla } from './battleship.js';
+import { iniciarCuadritos } from './cuadritos.js';
 
 const pantallaIngreso = document.getElementById('pantalla-ingreso');
 const pantallaEspera = document.getElementById('pantalla-espera');
@@ -16,9 +17,18 @@ let salaPin = "";
 let canalSala = null;
 let miIdTemp = "";
 let listaActual = [];
+// Token fijo por dispositivo/pestaña, para distinguir reconexión de nombre repetido.
+let miToken = sessionStorage.getItem('zark_token');
+if (!miToken) { miToken = Math.random().toString(36).slice(2); sessionStorage.setItem('zark_token', miToken); }
 
 inputPin.addEventListener('input', function() { this.value = this.value.toUpperCase(); });
 inputNombre.addEventListener('input', function() { this.value = this.value.toUpperCase(); });
+
+// Si entraste por QR (mandoind.html?sala=XXXX), dejamos el código ya cargado.
+(function prefillDesdeURL() {
+    const sala = new URLSearchParams(location.search).get('sala');
+    if (sala) { inputPin.value = sala.toUpperCase().slice(0, 4); if (inputNombre) inputNombre.focus(); }
+})();
 
 btnUnirse.addEventListener('click', async () => {
     salaPin = inputPin.value.trim();
@@ -79,6 +89,7 @@ function conectarWebSocketInvitado() {
             pantallaJuegoInvitado.classList.remove('oculto');
             if (mensaje.payload.juego === 'hacker') inyectarJuegoHacker(pantallaJuegoInvitado, canalSala);
             else if (mensaje.payload.juego === 'battleship') iniciarBatalla({ canal: canalSala, miNombre, rivalNombre: listaActual[0], soyAnfitrion: false, contenedor: pantallaJuegoInvitado });
+            else if (mensaje.payload.juego === 'cuadritos') iniciarCuadritos({ canal: canalSala, miNombre, rivalNombre: listaActual[0], soyAnfitrion: false, contenedor: pantallaJuegoInvitado });
         })
         /* --- LECTURA DEL CEREBRO CENTRAL --- */
         .on('broadcast', { event: 'hacker_instruccion_individual' }, (mensaje) => {
@@ -100,7 +111,7 @@ function conectarWebSocketInvitado() {
         })
         .subscribe((estado) => {
             if (estado === 'SUBSCRIBED') {
-                canalSala.send({ type: 'broadcast', event: 'solicitar_unirse', payload: { nombre: miNombre, id_temp: miIdTemp } });
+                canalSala.send({ type: 'broadcast', event: 'solicitar_unirse', payload: { nombre: miNombre, id_temp: miIdTemp, token: miToken } });
             }
         });
 }

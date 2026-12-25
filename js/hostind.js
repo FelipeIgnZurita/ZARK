@@ -1,5 +1,6 @@
 import { crearSalaHost } from './canal.js';
 import { iniciarBatalla } from './battleship.js';
+import { iniciarCuadritos } from './cuadritos.js';
 
 const pantallaCrear = document.getElementById('pantalla-crear');
 const pantallaLobby = document.getElementById('pantalla-lobby');
@@ -18,6 +19,7 @@ let salaPin = "";
 let juegoSeleccionado = "hacker"; 
 let canalSalaGlobal = null;
 let jugadoresActivos = [];
+let tokensPorNombre = {}; // nombre(minúscula) -> token de dispositivo, para distinguir reconexión de nombre repetido
 
 botonesJuego.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -61,22 +63,48 @@ btnCrearSala.addEventListener('click', async () => {
     pantallaCrear.classList.add('oculto');
     pantallaLobby.classList.remove('oculto');
 
+    mostrarQRSala(salaPin);
     conectarWebSocketHost();
     actualizarListaVisual();
 });
 
+// QR que lleva a mandoind.html con el PIN ya cargado (alternativa al código).
+async function mostrarQRSala(pin) {
+    const cont = document.getElementById('qr-sala');
+    if (!cont) return;
+    const url = new URL('mandoind.html', location.href);
+    url.searchParams.set('sala', pin);
+    try {
+        const { default: QRCode } = await import('https://esm.sh/qrcode@1.5.3');
+        const dataUrl = await QRCode.toDataURL(url.href, { width: 200, margin: 2, color: { dark: '#ffffff', light: '#1a1a1a' } });
+        cont.innerHTML = `
+            <p style="color:#aaa; font-size:0.95rem; margin:0 0 8px 0;">o escaneá para unirte</p>
+            <img src="${dataUrl}" alt="QR para unirse" style="width:200px; height:200px; border-radius:12px; background:#1a1a1a; padding:6px;">`;
+    } catch (e) {
+        console.warn('[QR] no se pudo generar', e);
+    }
+}
+
 function conectarWebSocketHost() {
     canalSalaGlobal
         .on('broadcast', { event: 'solicitar_unirse' }, (mensaje) => {
-            const { nombre, id_temp } = mensaje.payload;
-            const existe = jugadoresActivos.some(j => j.toLowerCase() === nombre.toLowerCase());
+            const { nombre, id_temp, token } = mensaje.payload;
+            const clave = nombre.toLowerCase();
+            const existe = jugadoresActivos.some(j => j.toLowerCase() === clave);
 
             if (existe) {
-                // Mismo nombre = RECONEXIÓN: lo dejamos volver sin duplicarlo
+                // Si el nombre lo tiene OTRO dispositivo (token distinto) -> rechazar
+                if (tokensPorNombre[clave] && token && tokensPorNombre[clave] !== token) {
+                    canalSalaGlobal.send({ type: 'broadcast', event: 'rechazo_unirse', payload: { id_temp } });
+                    return;
+                }
+                // Mismo nombre y mismo token = RECONEXIÓN: lo dejamos volver sin duplicarlo
+                if (token) tokensPorNombre[clave] = token;
                 canalSalaGlobal.send({ type: 'broadcast', event: 'aceptacion_unirse', payload: { id_temp: id_temp, nombre: nombre, juego: juegoSeleccionado } });
                 canalSalaGlobal.send({ type: 'broadcast', event: 'actualizar_lista', payload: { lista: jugadoresActivos } });
             } else {
                 jugadoresActivos.push(nombre);
+                if (token) tokensPorNombre[clave] = token;
                 actualizarListaVisual();
                 canalSalaGlobal.send({ type: 'broadcast', event: 'aceptacion_unirse', payload: { id_temp: id_temp, nombre: nombre, juego: juegoSeleccionado } });
                 canalSalaGlobal.send({ type: 'broadcast', event: 'actualizar_lista', payload: { lista: jugadoresActivos } });
@@ -137,6 +165,18 @@ btnArrancarJuego.addEventListener('click', () => {
         pantallaLobby.classList.add('oculto');
         pantallaJuegoHost.classList.remove('oculto');
         iniciarBatalla({ canal: canalSalaGlobal, miNombre, rivalNombre: jugadoresActivos[1], soyAnfitrion: true, contenedor: pantallaJuegoHost });
+        return;
+    }
+
+    if (juegoSeleccionado === 'cuadritos') {
+        if (jugadoresActivos.length !== 2) {
+            alert("Cuadritos es 1v1: tienen que ser exactamente 2 jugadores.");
+            return;
+        }
+        canalSalaGlobal.send({ type: 'broadcast', event: 'orden_iniciar_juego', payload: { juego: 'cuadritos' } });
+        pantallaLobby.classList.add('oculto');
+        pantallaJuegoHost.classList.remove('oculto');
+        iniciarCuadritos({ canal: canalSalaGlobal, miNombre, rivalNombre: jugadoresActivos[1], soyAnfitrion: true, contenedor: pantallaJuegoHost });
         return;
     }
 

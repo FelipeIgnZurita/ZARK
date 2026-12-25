@@ -14,9 +14,26 @@
 //
 // ⚠️  IMPORTANTE: después de deployar el servidor (ver server/COMO-DEPLOYAR.md)
 //     pegá acá abajo la URL que te da Render. Tiene que empezar con wss://
-const SERVIDOR_WS = 'wss://zark-x8rn.onrender.com';
+const SERVIDOR_RENDER = 'wss://zark-x8rn.onrender.com';
 
-const TIMEOUT_CONEXION_MS = 20000;
+// Si abrís la página en tu propia compu (localhost), usa el servidor local
+// (server/ corriendo con "npm start"); si está publicada, usa el de Render.
+// Así podés probar todo local sin tocar nada antes de subirlo.
+const ES_LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const SERVIDOR_WS = ES_LOCAL ? 'ws://localhost:8080' : SERVIDOR_RENDER;
+
+// Damos tiempo de sobra para el "arranque en frío" de Render (~50s dormido).
+const TIMEOUT_CONEXION_MS = 60000;
+
+// PRE-CALENTADO: apenas se carga una pantalla online (Crear Sala / Unirse),
+// le mandamos un ping HTTP a Render para que empiece a despertarse en segundo
+// plano mientras el usuario escribe su nombre. Así el primer "Crear Sala" ya
+// lo encuentra prendido (o casi). En localhost no hace falta.
+if (!ES_LOCAL) {
+    try {
+        fetch(SERVIDOR_RENDER.replace('wss://', 'https://'), { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+    } catch (_) {}
+}
 
 class Canal {
     constructor(rol) {

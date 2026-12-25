@@ -131,6 +131,17 @@
             <button class="btn-rendirse" id="btn-rendirse">Me rindo / Revelar</button>
         </div>
 
+        <!-- TRIVIA -->
+        <div id="control-trivia" class="caja-juego oculto">
+            <p id="trivia-pregunta" class="text-center" style="font-size: 1.15rem; color: #fff; margin: 0;"></p>
+            <div id="trivia-timer" class="dic-timer" style="color:#775adf;"></div>
+            <div id="trivia-botones" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%;"></div>
+            <p id="trivia-feedback" class="text-center" style="margin: 0; min-height: 24px; font-weight: bold;"></p>
+        </div>
+
+        <!-- SOBREVIVÍ AL INTERNET (el JS llena el interior según la fase) -->
+        <div id="control-sobrevivi" class="caja-juego oculto"></div>
+
         <!-- PICTIONARY: ADIVINAR -->
         <div id="control-adivinar" class="caja-juego oculto">
             <div class="mirar-pantalla">

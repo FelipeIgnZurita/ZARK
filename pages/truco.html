@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Truco</title>
+    <link rel="apple-touch-icon" href="../img/ZARK.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ZARK">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        :root { --s: 46px; --t: 6px; --cab: 10px; }
+
+        .truco-main {
+            min-height: 100vh; box-sizing: border-box; padding: 70px 10px 20px;
+            background-color: #0a0a0a;
+        }
+
+        .truco-tablero { display: flex; max-width: 460px; margin: 0 auto; gap: 0; }
+        .equipo { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 0 6px; }
+        .equipo + .equipo { border-left: 3px solid rgba(255,255,255,0.12); }
+
+        .equipo-nombre {
+            font-family: 'Georgia', serif; font-weight: bold; font-size: 1.3rem; color: #f3e9d2;
+            letter-spacing: 1px; margin-bottom: 14px; text-shadow: 0 2px 3px rgba(0,0,0,0.6);
+        }
+        .equipo.gano .equipo-nombre { color: #ffd34d; text-shadow: 0 0 12px rgba(255,211,77,0.7); }
+
+        .grupo-label {
+            font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px;
+            color: #b9a480; margin: 2px 0 8px; text-align: center;
+        }
+        .divisor-grupo { width: 70%; height: 2px; background: rgba(255,255,255,0.15); margin: 10px 0 6px; }
+
+        .cuadros { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+        /* --- Un cuadrado (sin contorno: solo se ven las cerillas encendidas) --- */
+        .cuadro { position: relative; width: var(--s); height: var(--s); }
+
+        /* --- Cerilla / fósforo --- */
+        .cerilla { position: absolute; display: none; border-radius: 3px;
+            background: linear-gradient(to bottom, #f0c879, #cf9a3c);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+        .cerilla.on { display: block; }
+        .cerilla::after { content: ''; position: absolute; width: var(--cab); height: var(--cab);
+            border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e74c3c, #a01d12);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+
+        .cerilla.h { width: var(--s); height: var(--t); }
+        .cerilla.v { width: var(--t); height: var(--s); }
+        .cerilla.d { width: calc(var(--s) * 1.414); height: var(--t);
+            top: calc(var(--s)/2 - var(--t)/2); left: calc((var(--s) - var(--s) * 1.414)/2);
+            transform: rotate(45deg); }
+
+        .m-top  { top: 0; left: 0; }
+        .m-bot  { top: calc(var(--s) - var(--t)); left: 0; }
+        .m-left { top: 0; left: 0; }
+        .m-right{ top: 0; left: calc(var(--s) - var(--t)); }
+
+        /* cabezas de cada cerilla (en una esquina del lado) */
+        .m-top::after  { top: calc(50% - var(--cab)/2); left: calc(-1 * var(--cab)/2); }
+        .m-bot::after  { top: calc(50% - var(--cab)/2); right: calc(-1 * var(--cab)/2); }
+        .m-left::after { left: calc(50% - var(--cab)/2); bottom: calc(-1 * var(--cab)/2); }
+        .m-right::after{ left: calc(50% - var(--cab)/2); top: calc(-1 * var(--cab)/2); }
+        .m-diag::after { top: calc(50% - var(--cab)/2); left: calc(-1 * var(--cab)/2); }
+
+        /* --- Controles --- */
+        .controles { display: flex; gap: 12px; margin-top: 22px; }
+        .btn-punto {
+            width: 58px; height: 58px; border-radius: 14px; border: none; cursor: pointer;
+            font-size: 2rem; font-weight: 900; line-height: 1; color: #fff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;
+        }
+        .btn-punto:active { transform: scale(0.93); }
+        .btn-mas   { background: #2ecc71; }
+        .btn-menos { background: #7a4a2a; }
+
+        .pie { max-width: 460px; margin: 26px auto 0; text-align: center; }
+        .btn-reset {
+            background: transparent; color: #cdbb97; border: 2px solid #6b5436; border-radius: 12px;
+            padding: 10px 22px; font-weight: bold; cursor: pointer; font-size: 0.95rem;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-reset:active { transform: scale(0.96); }
+
+    </style>
+</head>
+<body>
+
+    <header class="header header-secundario">
+        <a href="../index.html" class="material-symbols-outlined btn-volver">arrow_back</a>
+        <h1 class="logo">Truco</h1>
+    </header>
+
+    <main class="truco-main">
+        <div class="truco-tablero">
+            <div class="equipo" data-team="nosotros">
+                <div class="equipo-nombre">NOSOTROS</div>
+                <div class="grupo-label">malas</div>
+                <div class="cuadros" data-grupo="malas"></div>
+                <div class="divisor-grupo"></div>
+                <div class="grupo-label">buenas</div>
+                <div class="cuadros" data-grupo="buenas"></div>
+                <div class="controles">
+                    <button class="btn-punto btn-menos" data-op="-1">−</button>
+                    <button class="btn-punto btn-mas" data-op="1">+</button>
+                </div>
+            </div>
+            <div class="equipo" data-team="ellos">
+                <div class="equipo-nombre">ELLOS</div>
+                <div class="grupo-label">malas</div>
+                <div class="cuadros" data-grupo="malas"></div>
+                <div class="divisor-grupo"></div>
+                <div class="grupo-label">buenas</div>
+                <div class="cuadros" data-grupo="buenas"></div>
+                <div class="controles">
+                    <button class="btn-punto btn-menos" data-op="-1">−</button>
+                    <button class="btn-punto btn-mas" data-op="1">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="pie">
+            <button id="btn-reset" class="btn-reset"><span class="material-symbols-outlined">restart_alt</span>Partida nueva</button>
+        </div>
+    </main>
+
+    <script src="../js/truco.js"></script>
+</body>
+</html>
