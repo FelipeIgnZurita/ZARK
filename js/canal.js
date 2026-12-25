@@ -14,7 +14,7 @@
 //
 // ⚠️  IMPORTANTE: después de deployar el servidor (ver server/COMO-DEPLOYAR.md)
 //     pegá acá abajo la URL que te da Render. Tiene que empezar con wss://
-const SERVIDOR_WS = 'wss://zark-server.onrender.com';
+const SERVIDOR_WS = 'wss://zark-x8rn.onrender.com';
 
 const TIMEOUT_CONEXION_MS = 20000;
 
